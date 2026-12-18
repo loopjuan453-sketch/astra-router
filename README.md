@@ -20,6 +20,20 @@ Astra is the most expensive model OpenAI ships ($8/M input, $40/M output). Acces
 - **streaming preserved**, including a mid-stream safe path (output tokens are counted from the delta stream)
 - **a dashboard** at `/` showing what's left on each provider today
 
+```mermaid
+flowchart LR
+  A[Client<br/>Codex CLI · Cline · SDK] -->|POST /v1/chat/completions| B(astra-router)
+  B --> C{quota left?}
+  C -- no --> D[next provider]
+  C -- yes --> E[Provider 1<br/>free lane]
+  E -- 429 / 5xx --> D
+  E -- 200 --> F[stream back to client]
+  D --> G[Provider 2<br/>paid key]
+  G -- 200 --> F
+  B -.-> H[(.usage.json<br/>daily ledger)]
+  H -.-> I[dashboard /]
+```
+
 ## Install
 
 Requires Node.js 20 or newer.
