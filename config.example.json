@@ -1,0 +1,32 @@
+{
+  "port": 8790,
+  "host": "127.0.0.1",
+  "model": "gpt-6.3-astra",
+  "resetHourUtc": 0,
+  "cooldownMs": 60000,
+  "providers": [
+    {
+      "name": "tokenator-free",
+      "baseUrl": "https://api.tokenator.top/v1",
+      "apiKeyEnv": "TOKENATOR_KEY",
+      "model": "free-gpt-6.3-astra",
+      "daily": { "requests": 40, "tokens": 4000000 },
+      "note": "free lane, resets 00:00 UTC"
+    },
+    {
+      "name": "apiko-trial",
+      "baseUrl": "https://api.apiko.app/v1",
+      "apiKeyEnv": "APIKO_KEY",
+      "model": "gpt-6.3-astra",
+      "daily": { "requests": 2000, "tokens": 25000 },
+      "note": "0.20 USD trial credit"
+    },
+    {
+      "name": "openai-official",
+      "baseUrl": "https://api.openai.com/v1",
+      "apiKeyEnv": "OPENAI_API_KEY",
+      "model": "gpt-6.3-astra",
+      "note": "paid fallback, no daily cap configured"
+    }
+  ]
+}

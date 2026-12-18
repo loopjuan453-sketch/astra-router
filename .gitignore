@@ -1,0 +1,5 @@
+node_modules/
+config.json
+.usage.json
+.usage.json.tmp
+*.log

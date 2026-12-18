@@ -1,0 +1,14 @@
+{
+  "name": "astra-router",
+  "version": "0.1.0",
+  "description": "Local OpenAI-compatible gateway that multiplexes GPT-6.3 Astra providers with quota tracking and automatic failover.",
+  "type": "module",
+  "license": "MIT",
+  "bin": { "astra-router": "./src/cli.mjs" },
+  "scripts": {
+    "start": "node src/cli.mjs",
+    "test": "node --test test/"
+  },
+  "engines": { "node": ">=20" },
+  "files": ["src", "config.example.json", "README.md", "LICENSE"]
+}
