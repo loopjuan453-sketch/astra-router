@@ -131,3 +131,35 @@ test("returns 429 when every provider is exhausted", async () => {
 
   server.close(); up.server.close(); server.closeAllConnections?.();
 });
+
+test("least-used strategy spreads load across providers", async () => {
+  const a = await fakeUpstream(chatHandler("a"));
+  const b = await fakeUpstream(chatHandler("b"));
+  const config = parseConfig({
+    strategy: "least-used",
+    providers: [
+      { name: "a", baseUrl: `http://127.0.0.1:${a.port}/v1` },
+      { name: "b", baseUrl: `http://127.0.0.1:${b.port}/v1` },
+    ],
+  });
+  const server = createServer({ config, router: new Router(config, new Ledger(null)) });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const base = `http://127.0.0.1:${server.address().port}`;
+
+  const call = () => fetch(`${base}/v1/chat/completions`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ messages: [{ role: "user", content: "hi" }] }),
+  });
+
+  const first = await call();
+  const second = await call();
+  assert.equal(first.headers.get("x-astra-provider"), "a");
+  assert.equal(second.headers.get("x-astra-provider"), "b");
+
+  server.close(); a.server.close(); b.server.close(); server.closeAllConnections?.();
+});
+
+test("rejects an unknown strategy", () => {
+  assert.throws(() => parseConfig({ strategy: "random", providers: [{ name: "x", baseUrl: "http://x" }] }));
+});

@@ -1,0 +1,33 @@
+{
+  "port": 8795,
+  "host": "127.0.0.1",
+  "model": "deepseek-v4.1-flash:free",
+  "resetHourUtc": 0,
+  "cooldownMs": 60000,
+  "providers": [
+    {
+      "name": "tokenharbor-deepseek",
+      "baseUrl": "https://tokenharbor.ai/v1",
+      "apiKeyEnv": "TOKENHARBOR_KEY",
+      "model": "deepseek-v4.1-flash:free",
+      "daily": { "requests": 2000 },
+      "note": "0 $/token, 60 req/min, 1800 req/h"
+    },
+    {
+      "name": "nvidia-glm",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiKeyEnv": "NVIDIA_API_KEY",
+      "model": "z-ai/glm-5.3-flash",
+      "daily": { "requests": 10000 },
+      "note": "free endpoint, ~40 req/min, prototyping only"
+    },
+    {
+      "name": "tokenharbor-glm",
+      "baseUrl": "https://tokenharbor.ai/v1",
+      "apiKeyEnv": "TOKENHARBOR_KEY",
+      "model": "z-ai/glm-5.3:free",
+      "daily": { "requests": 2000 },
+      "note": "0 $/token fallback for GLM"
+    }
+  ]
+}

@@ -4,6 +4,7 @@ export class Router {
     this.ledger = ledger;
     this.now = now;
     this.cooldowns = new Map();
+    this.rotation = 0;
   }
 
   #cooling(name) {
@@ -12,14 +13,31 @@ export class Router {
   }
 
   candidates() {
-    return this.config.providers
+    const available = this.config.providers
       .map((provider, index) => ({ provider, index }))
       .filter(({ provider }) => {
         const remaining = this.ledger.remaining(provider, this.now());
         return !remaining.exhausted && !this.#cooling(provider.name);
-      })
-      .sort((a, b) => a.index - b.index)
-      .map(({ provider }) => provider);
+      });
+
+    const strategy = this.config.strategy || "priority";
+    if (strategy === "least-used") {
+      return available
+        .map((entry) => ({
+          ...entry,
+          used: this.ledger.used(entry.provider.name, this.now()).requests,
+        }))
+        .sort((a, b) => a.used - b.used || a.index - b.index)
+        .map(({ provider }) => provider);
+    }
+    if (strategy === "round-robin") {
+      const ordered = available.map((entry) => entry.provider);
+      const offset = this.rotation % (ordered.length || 1);
+      this.rotation = (this.rotation || 0) + 1;
+      return ordered.slice(offset).concat(ordered.slice(0, offset));
+    }
+
+    return available.sort((a, b) => a.index - b.index).map(({ provider }) => provider);
   }
 
   markFailure(provider) {

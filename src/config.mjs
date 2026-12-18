@@ -7,6 +7,7 @@ const DEFAULTS = {
   resetHourUtc: 0,
   cooldownMs: 60_000,
   model: "gpt-6.3-astra",
+  strategy: "priority",
   providers: [],
 };
 
@@ -23,6 +24,10 @@ function resolveKey(provider) {
 export function parseConfig(raw) {
   if (!raw || typeof raw !== "object") throw new Error("config must be a JSON object");
   const config = { ...DEFAULTS, ...raw };
+
+  if (!["priority", "least-used", "round-robin"].includes(config.strategy)) {
+    throw new Error(`config.strategy must be priority, least-used or round-robin`);
+  }
 
   if (!Array.isArray(config.providers) || config.providers.length === 0) {
     throw new Error("config.providers must be a non-empty array");
